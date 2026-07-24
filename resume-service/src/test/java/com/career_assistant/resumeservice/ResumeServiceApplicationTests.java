@@ -1,4 +1,4 @@
-package com.carrer_assistant.resume_service;
+package com.career_assistant.resumeservice;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
