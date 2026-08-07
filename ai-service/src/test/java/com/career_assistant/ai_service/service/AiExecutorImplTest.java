@@ -5,12 +5,13 @@ import com.career_assistant.ai_service.service.impl.AiExecutorImpl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -61,8 +62,9 @@ class AiExecutorImplTest {
         when(chatClientService.call(prompt))
                 .thenReturn(json);
 
-        when(objectMapper.readValue(anyString(), eq(TestResponse.class)))
-                .thenReturn(expected);
+        doReturn(expected)
+                .when(objectMapper)
+                .readValue(any(String.class), eq(TestResponse.class));
 
         TestResponse result =
                 aiExecutor.execute(prompt, TestResponse.class);
@@ -70,8 +72,13 @@ class AiExecutorImplTest {
         assertNotNull(result);
         assertEquals("Success", result.getMessage());
 
-        verify(chatClientService).call(prompt);
-        verify(objectMapper).readValue(anyString(), eq(TestResponse.class));
+        ArgumentCaptor<String> captor =
+                ArgumentCaptor.forClass(String.class);
+
+        verify(objectMapper)
+                .readValue(captor.capture(), eq(TestResponse.class));
+
+        assertEquals(json.trim(), captor.getValue());
     }
 
     @Test
@@ -87,13 +94,20 @@ class AiExecutorImplTest {
                 ```
                 """;
 
+        String cleaned = """
+                {
+                  "message":"Success"
+                }
+                """.trim();
+
         TestResponse expected = new TestResponse("Success");
 
         when(chatClientService.call(prompt))
                 .thenReturn(markdown);
 
-        when(objectMapper.readValue(anyString(), eq(TestResponse.class)))
-                .thenReturn(expected);
+        doReturn(expected)
+                .when(objectMapper)
+                .readValue(any(String.class), eq(TestResponse.class));
 
         TestResponse result =
                 aiExecutor.execute(prompt, TestResponse.class);
@@ -101,8 +115,13 @@ class AiExecutorImplTest {
         assertNotNull(result);
         assertEquals("Success", result.getMessage());
 
-        verify(chatClientService).call(prompt);
-        verify(objectMapper).readValue(anyString(), eq(TestResponse.class));
+        ArgumentCaptor<String> captor =
+                ArgumentCaptor.forClass(String.class);
+
+        verify(objectMapper)
+                .readValue(captor.capture(), eq(TestResponse.class));
+
+        assertEquals(cleaned, captor.getValue());
     }
 
     @Test
@@ -113,8 +132,9 @@ class AiExecutorImplTest {
         when(chatClientService.call(prompt))
                 .thenReturn("{invalid json}");
 
-        when(objectMapper.readValue(anyString(), eq(TestResponse.class)))
-                .thenThrow(new RuntimeException("Parsing failed"));
+        doThrow(new RuntimeException("Parsing failed"))
+                .when(objectMapper)
+                .readValue(any(String.class), eq(TestResponse.class));
 
         AIServiceException exception =
                 assertThrows(
@@ -122,9 +142,10 @@ class AiExecutorImplTest {
                         () -> aiExecutor.execute(prompt, TestResponse.class)
                 );
 
-        assertEquals("Failed to process AI response.", exception.getMessage());
-
-        verify(chatClientService).call(prompt);
+        assertEquals(
+                "Failed to process AI response.",
+                exception.getMessage()
+        );
     }
 
     @Test
@@ -141,9 +162,10 @@ class AiExecutorImplTest {
                         () -> aiExecutor.execute(prompt, TestResponse.class)
                 );
 
-        assertEquals("Failed to process AI response.", exception.getMessage());
-
-        verify(chatClientService).call(prompt);
+        assertEquals(
+                "Failed to process AI response.",
+                exception.getMessage()
+        );
     }
 
     @Test
@@ -154,11 +176,13 @@ class AiExecutorImplTest {
         when(chatClientService.call(prompt))
                 .thenReturn("This is a cover letter.");
 
-        String result = aiExecutor.executeText(prompt);
+        String result =
+                aiExecutor.executeText(prompt);
 
-        assertEquals("This is a cover letter.", result);
-
-        verify(chatClientService).call(prompt);
+        assertEquals(
+                "This is a cover letter.",
+                result
+        );
     }
 
     @Test
@@ -173,11 +197,13 @@ class AiExecutorImplTest {
                         ```
                         """);
 
-        String result = aiExecutor.executeText(prompt);
+        String result =
+                aiExecutor.executeText(prompt);
 
-        assertEquals("Hello Candidate", result);
-
-        verify(chatClientService).call(prompt);
+        assertEquals(
+                "Hello Candidate",
+                result
+        );
     }
 
     @Test
@@ -194,8 +220,9 @@ class AiExecutorImplTest {
                         () -> aiExecutor.executeText(prompt)
                 );
 
-        assertEquals("Failed to generate AI response.", exception.getMessage());
-
-        verify(chatClientService).call(prompt);
+        assertEquals(
+                "Failed to generate AI response.",
+                exception.getMessage()
+        );
     }
 }
