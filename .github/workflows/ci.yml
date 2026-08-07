@@ -40,8 +40,5 @@ jobs:
           java-version: 21
           cache: maven
 
-      - name: Build
-        run: mvn clean package -DskipTests
-
-      - name: Run Tests
-        run: mvn test
+      - name: Build and Verify
+        run: mvn clean verify
