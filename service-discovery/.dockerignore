@@ -1,13 +1,29 @@
-target
-
-.idea
-
+# Git
 .git
-
 .gitignore
 
-.mvn
+# Environment Variables & Secrets
+.env
+*.env
+secrets.yml
 
+# IDEs
+.idea/
 *.iml
+.vscode/
+.settings/
+.classpath
+.project
 
-README.md
+# Maven (Optional copy the pre-built JAR and don't build INSIDE Docker)
+target/
+!target/*.jar
+
+# Local uploads/data
+uploads/
+mysql-data/
+keycloak_data/
+
+# OS files
+.DS_Store
+Thumbs.db
