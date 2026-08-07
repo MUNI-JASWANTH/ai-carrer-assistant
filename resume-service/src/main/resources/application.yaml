@@ -48,4 +48,5 @@ springdoc:
 
 logging:
   level:
-    org.springframework.security: INFO
+    org.springframework.security: TRACE
+    org.springframework.security.oauth2: TRACE

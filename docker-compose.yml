@@ -5,7 +5,6 @@ services:
   mysql:
     image: mysql:8.4
     container_name: mysql
-
     restart: unless-stopped
 
     environment:
@@ -23,8 +22,40 @@ services:
     networks:
       - career-network
 
-  discovery-server:
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.2
+    container_name: keycloak
+    command: start-dev
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME_URL: "http://keycloak:8080"
+      KC_HOSTNAME_ADMIN_URL: "http://localhost:9090"
+      # allow internal Docker network traffic:
+      KC_HTTP_HOST: "0.0.0.0"
+    ports:
+      - "9090:8080"
+
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+
+    networks:
+      - career-network
+
+    healthcheck:
+      test: ["CMD-SHELL", "echo > /dev/tcp/localhost/8080"]
+      interval: 15s
+      timeout: 5s
+      retries: 15
+
+  discovery-server:
     build:
       context: ./service-discovery
 
@@ -40,25 +71,11 @@ services:
     networks:
       - career-network
 
-  keycloak:
-
-    image: quay.io/keycloak/keycloak:26.2
-
-    container_name: keycloak
-
-    command: start-dev
-
-    restart: unless-stopped
-
-    environment:
-      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
-      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
-
-    ports:
-      - "9090:8080"
-
-    networks:
-      - career-network
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8761"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
 
   resume-service:
 
@@ -72,9 +89,12 @@ services:
     restart: unless-stopped
 
     depends_on:
-      - mysql
-      - discovery-server
-      - keycloak
+      mysql:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
 
     environment:
       DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}
@@ -84,6 +104,7 @@ services:
       EUREKA_URL: ${EUREKA_URL}
 
       KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/career-assistant/protocol/openid-connect/certs
 
       STORAGE_LOCATION: /app/uploads
 
@@ -108,7 +129,8 @@ services:
     restart: unless-stopped
 
     depends_on:
-      - resume-service
+      resume-service:
+        condition: service_started
 
     environment:
       GEMINI_API_KEY: ${GEMINI_API_KEY}
@@ -118,6 +140,7 @@ services:
       KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI}
 
       RESUME_SERVICE_URL: ${RESUME_SERVICE_URL}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/career-assistant/protocol/openid-connect/certs
 
     ports:
       - "8083:8083"
@@ -137,14 +160,18 @@ services:
     restart: unless-stopped
 
     depends_on:
-      - discovery-server
-      - resume-service
-      - ai-service
+      discovery-server:
+        condition: service_started
+      resume-service:
+        condition: service_started
+      ai-service:
+        condition: service_started
 
     environment:
       EUREKA_URL: ${EUREKA_URL}
 
       KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/career-assistant/protocol/openid-connect/certs
 
     ports:
       - "8080:8080"
@@ -153,12 +180,10 @@ services:
       - career-network
 
 networks:
-
   career-network:
     driver: bridge
 
 volumes:
-
   mysql-data:
-
+  keycloak_data:
   resume-storage:
