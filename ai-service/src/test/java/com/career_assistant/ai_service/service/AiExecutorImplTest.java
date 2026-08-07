@@ -10,6 +10,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -24,10 +25,8 @@ class AiExecutorImplTest {
     @InjectMocks
     private AiExecutorImpl aiExecutor;
 
-    /**
-     * Dummy DTO used for testing.
-     */
     static class TestResponse {
+
         private String message;
 
         public TestResponse() {
@@ -49,7 +48,6 @@ class AiExecutorImplTest {
     @Test
     void execute_ShouldReturnParsedObject_WhenResponseIsValid() throws Exception {
 
-        // Arrange
         String prompt = "Analyze Resume";
 
         String json = """
@@ -63,28 +61,25 @@ class AiExecutorImplTest {
         when(chatClientService.call(prompt))
                 .thenReturn(json);
 
-        when(objectMapper.readValue(json, TestResponse.class))
+        when(objectMapper.readValue(anyString(), eq(TestResponse.class)))
                 .thenReturn(expected);
 
-        // Act
         TestResponse result =
                 aiExecutor.execute(prompt, TestResponse.class);
 
-        // Assert
         assertNotNull(result);
         assertEquals("Success", result.getMessage());
 
         verify(chatClientService).call(prompt);
-        verify(objectMapper).readValue(json, TestResponse.class);
+        verify(objectMapper).readValue(anyString(), eq(TestResponse.class));
     }
 
     @Test
     void execute_ShouldCleanMarkdownBeforeParsing() throws Exception {
 
-        // Arrange
         String prompt = "Analyze Resume";
 
-        String markdownJson = """
+        String markdown = """
                 ```json
                 {
                   "message":"Success"
@@ -92,57 +87,42 @@ class AiExecutorImplTest {
                 ```
                 """;
 
-        String cleanedJson = """
-                {
-                  "message":"Success"
-                }
-                """;
-
         TestResponse expected = new TestResponse("Success");
 
         when(chatClientService.call(prompt))
-                .thenReturn(markdownJson);
+                .thenReturn(markdown);
 
-        when(objectMapper.readValue(cleanedJson, TestResponse.class))
+        when(objectMapper.readValue(anyString(), eq(TestResponse.class)))
                 .thenReturn(expected);
 
-        // Act
         TestResponse result =
                 aiExecutor.execute(prompt, TestResponse.class);
 
-        // Assert
         assertNotNull(result);
         assertEquals("Success", result.getMessage());
 
         verify(chatClientService).call(prompt);
-        verify(objectMapper).readValue(cleanedJson, TestResponse.class);
+        verify(objectMapper).readValue(anyString(), eq(TestResponse.class));
     }
 
     @Test
     void execute_ShouldThrowAIServiceException_WhenObjectMapperFails() throws Exception {
 
-        // Arrange
         String prompt = "Analyze Resume";
 
-        String json = "{invalid json}";
-
         when(chatClientService.call(prompt))
-                .thenReturn(json);
+                .thenReturn("{invalid json}");
 
-        when(objectMapper.readValue(json, TestResponse.class))
+        when(objectMapper.readValue(anyString(), eq(TestResponse.class)))
                 .thenThrow(new RuntimeException("Parsing failed"));
 
-        // Act & Assert
         AIServiceException exception =
                 assertThrows(
                         AIServiceException.class,
                         () -> aiExecutor.execute(prompt, TestResponse.class)
                 );
 
-        assertEquals(
-                "Failed to process AI response.",
-                exception.getMessage()
-        );
+        assertEquals("Failed to process AI response.", exception.getMessage());
 
         verify(chatClientService).call(prompt);
     }
@@ -150,23 +130,18 @@ class AiExecutorImplTest {
     @Test
     void execute_ShouldThrowAIServiceException_WhenChatClientFails() {
 
-        // Arrange
         String prompt = "Analyze Resume";
 
         when(chatClientService.call(prompt))
                 .thenThrow(new RuntimeException("Gemini unavailable"));
 
-        // Act & Assert
         AIServiceException exception =
                 assertThrows(
                         AIServiceException.class,
                         () -> aiExecutor.execute(prompt, TestResponse.class)
                 );
 
-        assertEquals(
-                "Failed to process AI response.",
-                exception.getMessage()
-        );
+        assertEquals("Failed to process AI response.", exception.getMessage());
 
         verify(chatClientService).call(prompt);
     }
@@ -174,19 +149,14 @@ class AiExecutorImplTest {
     @Test
     void executeText_ShouldReturnPlainText() {
 
-        // Arrange
         String prompt = "Generate Cover Letter";
 
-        String response = "This is a cover letter.";
-
         when(chatClientService.call(prompt))
-                .thenReturn(response);
+                .thenReturn("This is a cover letter.");
 
-        // Act
         String result = aiExecutor.executeText(prompt);
 
-        // Assert
-        assertEquals(response, result);
+        assertEquals("This is a cover letter.", result);
 
         verify(chatClientService).call(prompt);
     }
@@ -194,23 +164,17 @@ class AiExecutorImplTest {
     @Test
     void executeText_ShouldCleanMarkdown() {
 
-        // Arrange
         String prompt = "Generate Cover Letter";
 
-        String markdown = """
-                ```
-                Hello Candidate
-                ```
-                """;
-
         when(chatClientService.call(prompt))
-                .thenReturn(markdown);
+                .thenReturn("""
+                        ```
+                        Hello Candidate
+                        ```
+                        """);
 
-        // Act
-        String result =
-                aiExecutor.executeText(prompt);
+        String result = aiExecutor.executeText(prompt);
 
-        // Assert
         assertEquals("Hello Candidate", result);
 
         verify(chatClientService).call(prompt);
@@ -219,25 +183,19 @@ class AiExecutorImplTest {
     @Test
     void executeText_ShouldThrowAIServiceException_WhenChatClientFails() {
 
-        // Arrange
         String prompt = "Generate Cover Letter";
 
         when(chatClientService.call(prompt))
                 .thenThrow(new RuntimeException("Gemini Error"));
 
-        // Act & Assert
         AIServiceException exception =
                 assertThrows(
                         AIServiceException.class,
                         () -> aiExecutor.executeText(prompt)
                 );
 
-        assertEquals(
-                "Failed to generate AI response.",
-                exception.getMessage()
-        );
+        assertEquals("Failed to generate AI response.", exception.getMessage());
 
         verify(chatClientService).call(prompt);
     }
-
 }

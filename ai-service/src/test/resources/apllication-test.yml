@@ -1,0 +1,15 @@
+spring:
+  cloud:
+    discovery:
+      enabled: false
+
+eureka:
+  client:
+    enabled: false
+
+  instance:
+    enabled: false
+
+logging:
+  level:
+    root: OFF
