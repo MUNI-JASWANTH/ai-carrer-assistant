@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 @FeignClient(
         name = "RESUME-SERVICE",
+        url = "${resume.service.url}",
         path = "/api/v1/resumes",
         configuration = FeignConfig.class
 )

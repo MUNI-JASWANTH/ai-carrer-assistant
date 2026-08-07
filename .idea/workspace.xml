@@ -6,6 +6,25 @@
   <component name="ChangeListManager">
     <list default="true" id="3eec9293-6a4f-4de4-b2fe-a771b94a8b10" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/src/main/java/com/career_assistant/ai_service/client/ResumeClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/src/main/java/com/career_assistant/ai_service/client/ResumeClient.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/src/main/java/com/career_assistant/ai_service/config/OpenApiConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/src/main/java/com/career_assistant/ai_service/config/OpenApiConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/src/main/java/com/career_assistant/ai_service/controller/AiController.java" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/src/main/java/com/career_assistant/ai_service/controller/AiController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/src/main/java/com/career_assistant/ai_service/dto/common/ApiResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/src/main/java/com/career_assistant/ai_service/dto/common/ApiResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/src/main/java/com/career_assistant/ai_service/dto/request/CoverLetterRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/src/main/java/com/career_assistant/ai_service/dto/request/CoverLetterRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/src/main/java/com/career_assistant/ai_service/dto/request/LearningRoadmapRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/src/main/java/com/career_assistant/ai_service/dto/request/LearningRoadmapRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/src/main/java/com/career_assistant/ai_service/security/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/src/main/java/com/career_assistant/ai_service/security/SecurityConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/src/main/java/com/career_assistant/ai_service/service/impl/AiExecutorImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/src/main/java/com/career_assistant/ai_service/service/impl/AiExecutorImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/src/main/java/com/career_assistant/ai_service/util/GeminiResponseCleaner.java" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/src/main/java/com/career_assistant/ai_service/util/GeminiResponseCleaner.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/src/main/resources/application.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/src/test/java/com/career_assistant/ai_service/AiServiceImplTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/src/test/java/com/career_assistant/ai_service/GeminiServiceImplTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/src/test/java/com/career_assistant/ai_service/ResumeAnalysisPromptTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/api-gateway/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/src/main/resources/application.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resume-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/resume-service/src/main/resources/application.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/service-discovery/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/service-discovery/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/service-discovery/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/service-discovery/src/main/resources/application.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -37,9 +56,11 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "ASKED_MARK_IGNORED_FILES_AS_EXCLUDED": "true",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.MCP Project settings loaded": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
@@ -66,10 +87,15 @@
       <updated>1782232036341</updated>
       <workItem from="1782232037385" duration="149000" />
       <workItem from="1782294938655" duration="779000" />
+      <workItem from="1786014500602" duration="1158000" />
+      <workItem from="1786016934944" duration="4912000" />
     </task>
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="UnknownFeatures">
+    <option featureType="com.intellij.fileTypeFactory" implementationName=".gitattributes" />
   </component>
 </project>

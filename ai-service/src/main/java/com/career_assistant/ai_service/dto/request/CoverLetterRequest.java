@@ -14,7 +14,7 @@ public record CoverLetterRequest(
         @NotBlank
         String position,
 
-        @NotBlank
+        @NotNull
         String jobDescription
 
 ) {

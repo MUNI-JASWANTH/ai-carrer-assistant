@@ -1,14 +1,164 @@
+version: "3.9"
+
 services:
 
-  keycloak:
-    image: quay.io/keycloak/keycloak:26.2
-    container_name: keycloak
+  mysql:
+    image: mysql:8.4
+    container_name: mysql
+
+    restart: unless-stopped
 
     environment:
-      KC_BOOTSTRAP_ADMIN_USERNAME: admin
-      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+
+    ports:
+      - "3306:3306"
+
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+    networks:
+      - career-network
+
+  discovery-server:
+
+    build:
+      context: ./service-discovery
+
+    image: career-assistant/discovery-server:1.0
+
+    container_name: discovery-server
+
+    restart: unless-stopped
+
+    ports:
+      - "8761:8761"
+
+    networks:
+      - career-network
+
+  keycloak:
+
+    image: quay.io/keycloak/keycloak:26.2
+
+    container_name: keycloak
+
+    command: start-dev
+
+    restart: unless-stopped
+
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
 
     ports:
       - "9090:8080"
 
-    command: start-dev
+    networks:
+      - career-network
+
+  resume-service:
+
+    build:
+      context: ./resume-service
+
+    image: career-assistant/resume-service:1.0
+
+    container_name: resume-service
+
+    restart: unless-stopped
+
+    depends_on:
+      - mysql
+      - discovery-server
+      - keycloak
+
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}
+      DB_USERNAME: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+
+      EUREKA_URL: ${EUREKA_URL}
+
+      KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI}
+
+      STORAGE_LOCATION: /app/uploads
+
+    ports:
+      - "8082:8082"
+
+    volumes:
+      - resume-storage:/app/uploads
+
+    networks:
+      - career-network
+
+  ai-service:
+
+    build:
+      context: ./ai-service
+
+    image: career-assistant/ai-service:1.0
+
+    container_name: ai-service
+
+    restart: unless-stopped
+
+    depends_on:
+      - resume-service
+
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+
+      EUREKA_URL: ${EUREKA_URL}
+
+      KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI}
+
+      RESUME_SERVICE_URL: ${RESUME_SERVICE_URL}
+
+    ports:
+      - "8083:8083"
+
+    networks:
+      - career-network
+
+  api-gateway:
+
+    build:
+      context: ./api-gateway
+
+    image: career-assistant/api-gateway:1.0
+
+    container_name: api-gateway
+
+    restart: unless-stopped
+
+    depends_on:
+      - discovery-server
+      - resume-service
+      - ai-service
+
+    environment:
+      EUREKA_URL: ${EUREKA_URL}
+
+      KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI}
+
+    ports:
+      - "8080:8080"
+
+    networks:
+      - career-network
+
+networks:
+
+  career-network:
+    driver: bridge
+
+volumes:
+
+  mysql-data:
+
+  resume-storage:

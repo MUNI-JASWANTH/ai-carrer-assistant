@@ -2,11 +2,11 @@ package com.career_assistant.ai_service.service.impl;
 
 import com.career_assistant.ai_service.exception.AIServiceException;
 import com.career_assistant.ai_service.service.AiExecutor;
+import com.career_assistant.ai_service.service.ChatClientService;
 import com.career_assistant.ai_service.util.GeminiResponseCleaner;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 
 @Slf4j
@@ -14,24 +14,19 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class AiExecutorImpl implements AiExecutor {
 
-    private final ChatClient chatClient;
+    private final ChatClientService chatClientService;
     private final ObjectMapper objectMapper;
 
     @Override
-    public <T> T execute(
-            String prompt,
-            Class<T> responseType) {
+    public <T> T execute(String prompt, Class<T> responseType) {
 
         try {
 
             log.debug("Sending structured prompt to Gemini");
 
-            String response = chatClient
-                    .prompt(prompt)
-                    .call()
-                    .content();
-
-            response = GeminiResponseCleaner.clean(response);
+            String response = GeminiResponseCleaner.clean(
+                    chatClientService.call(prompt)
+            );
 
             log.debug("Gemini structured response received");
 
@@ -58,12 +53,9 @@ public class AiExecutorImpl implements AiExecutor {
 
             log.debug("Sending text prompt to Gemini");
 
-            String response = chatClient
-                    .prompt(prompt)
-                    .call()
-                    .content();
-
-            response = GeminiResponseCleaner.clean(response);
+            String response = GeminiResponseCleaner.clean(
+                    chatClientService.call(prompt)
+            );
 
             log.debug("Gemini text response received");
 

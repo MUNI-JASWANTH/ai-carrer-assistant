@@ -6,9 +6,9 @@ spring:
     name: RESUME-SERVICE
 
   datasource:
-    url: jdbc:mysql://localhost:3306/career_resume_db
-    username: root
-    password: ${DB_PASSWORD}
+    url: ${DB_URL:jdbc:mysql://localhost:3306/career_resume_db}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
 
   jpa:
     hibernate:
@@ -26,10 +26,10 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://localhost:9090/realms/career-assistant
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:9090/realms/career-assistant}
 
 storage:
-  location: uploads
+  location: ${STORAGE_LOCATION:uploads}
 
 management:
   endpoints:
@@ -40,12 +40,12 @@ management:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
 
 springdoc:
   swagger-ui:
-    path: /swager-ui.html
+    path: /swagger-ui.html
 
 logging:
   level:
-    org.springframework.security: TRACE
+    org.springframework.security: INFO
