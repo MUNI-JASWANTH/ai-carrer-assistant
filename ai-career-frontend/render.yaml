@@ -1,0 +1,89 @@
+# ─────────────────────────────────────────────────────────────
+# render.yaml — Deploy AI Career Assistant on Render.com
+#
+# Services defined:
+#   1. ai-career-frontend  → Static site (React/Vite build)
+#   2. ai-career-backend   → Web service (Spring Boot JAR)
+#
+# Usage:
+#   Push this file to your GitHub repo root, then in Render:
+#   Dashboard → New → Blueprint → connect your repo.
+# ─────────────────────────────────────────────────────────────
+
+services:
+  # ── 1. React Frontend (Static Site) ───────────────────────
+  - type: web
+    name: ai-career-frontend
+    runtime: static
+    rootDir: frontend           # folder name if monorepo; adjust if separate repo
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+
+    # SPA routing — serve index.html for all routes
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+    envVars:
+      # Point to your deployed backend URL (set after backend deploys)
+      - key: VITE_API_BASE_URL
+        value: https://ai-career-backend.onrender.com
+
+      # Keycloak config — update with your hosted Keycloak URL
+      - key: VITE_KEYCLOAK_URL
+        value: https://your-keycloak.onrender.com
+
+      - key: VITE_KEYCLOAK_REALM
+        value: ai-career-realm
+
+      - key: VITE_KEYCLOAK_CLIENT_ID
+        value: ai-career-frontend
+
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+
+  # ── 2. Spring Boot Backend (Web Service) ──────────────────
+  - type: web
+    name: ai-career-backend
+    runtime: java
+    rootDir: backend            # Spring Boot project root; adjust as needed
+    buildCommand: ./mvnw clean package -DskipTests
+    startCommand: java -jar target/*.jar
+
+    # Free tier — spins down after 15 min inactivity
+    plan: free
+
+    envVars:
+      # Spring profile
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+
+      # Database (use Render PostgreSQL add-on or keep MySQL on Railway)
+      - key: SPRING_DATASOURCE_URL
+        sync: false             # Fill in Render dashboard
+
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+
+      # Keycloak / OAuth2 resource server
+      - key: SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI
+        sync: false             # e.g. https://your-keycloak.com/realms/ai-career-realm
+
+      # OpenAI / AI provider key (used by Spring AI)
+      - key: OPENAI_API_KEY
+        sync: false
+
+      # CORS — allow the frontend origin
+      - key: ALLOWED_ORIGINS
+        value: https://ai-career-frontend.onrender.com
+
+    healthCheckPath: /actuator/health

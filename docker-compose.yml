@@ -1,27 +1,21 @@
 version: "3.9"
 
 services:
-
   mysql:
     image: mysql:8.4
     container_name: mysql
     restart: unless-stopped
-
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-
     ports:
       - "3306:3306"
-
     volumes:
       - mysql-data:/var/lib/mysql
-
     networks:
       - career-network
-
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
       interval: 10s
@@ -42,13 +36,10 @@ services:
       KC_HTTP_HOST: "0.0.0.0"
     ports:
       - "9090:8080"
-
     volumes:
       - keycloak_data:/opt/keycloak/data
-
     networks:
       - career-network
-
     healthcheck:
       test: ["CMD-SHELL", "echo > /dev/tcp/localhost/8080"]
       interval: 15s
@@ -58,36 +49,25 @@ services:
   discovery-server:
     build:
       context: ./service-discovery
-
     image: career-assistant/discovery-server:1.0
-
     container_name: discovery-server
-
     restart: unless-stopped
-
     ports:
       - "8761:8761"
-
     networks:
       - career-network
-
     healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8761"]
+      test: ["CMD-SHELL", "curl -f http://localhost:8761/actuator/health || exit 1"] # ← fix
       interval: 15s
       timeout: 5s
       retries: 10
 
   resume-service:
-
     build:
       context: ./resume-service
-
     image: career-assistant/resume-service:1.0
-
     container_name: resume-service
-
     restart: unless-stopped
-
     depends_on:
       mysql:
         condition: service_healthy
@@ -95,70 +75,47 @@ services:
         condition: service_healthy
       keycloak:
         condition: service_healthy
-
     environment:
       DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}
       DB_USERNAME: ${MYSQL_USER}
       DB_PASSWORD: ${MYSQL_PASSWORD}
-
       EUREKA_URL: ${EUREKA_URL}
-
       KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI}
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/career-assistant/protocol/openid-connect/certs
-
       STORAGE_LOCATION: /app/uploads
-
     ports:
       - "8082:8082"
-
     volumes:
       - resume-storage:/app/uploads
-
     networks:
       - career-network
 
   ai-service:
-
     build:
       context: ./ai-service
-
     image: career-assistant/ai-service:1.0
-
     container_name: ai-service
-
     restart: unless-stopped
-
     depends_on:
       resume-service:
         condition: service_started
-
     environment:
       GEMINI_API_KEY: ${GEMINI_API_KEY}
-
       EUREKA_URL: ${EUREKA_URL}
-
       KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI}
-
       RESUME_SERVICE_URL: ${RESUME_SERVICE_URL}
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/career-assistant/protocol/openid-connect/certs
-
     ports:
       - "8083:8083"
-
     networks:
       - career-network
 
   api-gateway:
-
     build:
       context: ./api-gateway
-
     image: career-assistant/api-gateway:1.0
-
     container_name: api-gateway
-
     restart: unless-stopped
-
     depends_on:
       discovery-server:
         condition: service_started
@@ -166,16 +123,12 @@ services:
         condition: service_started
       ai-service:
         condition: service_started
-
     environment:
       EUREKA_URL: ${EUREKA_URL}
-
       KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI}
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/career-assistant/protocol/openid-connect/certs
-
     ports:
       - "8080:8080"
-
     networks:
       - career-network
 

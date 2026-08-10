@@ -17,6 +17,7 @@ spring:
           options:
             model: gemini-flash-lite-latest
 
+
   security:
     oauth2:
       resourceserver:
@@ -51,8 +52,8 @@ springdoc:
 
 logging:
   level:
-    org.springframework.ai: INFO
-    com.google.genai: INFO
-    org.springframework.security: INFO
+    org.springframework.ai: TRACE
+    com.google.genai: TRACE
+    org.springframework.security: TRACE
 
 debug: false

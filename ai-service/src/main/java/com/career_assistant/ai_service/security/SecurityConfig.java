@@ -1,5 +1,6 @@
 package com.career_assistant.ai_service.security;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -12,28 +13,30 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    @Bean
-    SecurityFilterChain  securityFilterChain(HttpSecurity http) throws Exception {
-        http
-                .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(
-                        auth -> auth
-                                .requestMatchers(
-                                        "/swagger-ui/**",
-                                        "/swagger-ui.html",
-                                        "/v3/api-docs/**",
-                                        "/api-docs/**",
-                                        "/api-docs",
-                                        "/webjars/**",
-                                        "/actuator/health",
-                                        "/actuator/info",
-                                        "/api/v1/ai/health"
-                                ).permitAll()
-                                .anyRequest().authenticated()
-                )
+    @Value("${app.dev-mode:false}")
+    private boolean devMode;
 
-                .oauth2ResourceServer(oauth2->oauth2
-                        .jwt(Customizer.withDefaults()));
-        return http.build();
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        if (devMode) {
+            return http
+                    .csrf(AbstractHttpConfigurer::disable)
+                    .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                    .build();
+        }
+
+        return http
+                .csrf(AbstractHttpConfigurer::disable)
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(
+                                "/swagger-ui/**", "/swagger-ui.html",
+                                "/v3/api-docs/**", "/api-docs/**", "/api-docs",
+                                "/webjars/**", "/actuator/health", "/actuator/info",
+                                "/api/v1/ai/health"
+                        ).permitAll()
+                        .anyRequest().authenticated()
+                )
+                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
+                .build();
     }
 }

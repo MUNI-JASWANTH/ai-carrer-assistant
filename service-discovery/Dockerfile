@@ -1,21 +1,24 @@
-# ---------- Stage 1 : Build ----------
-FROM maven:3.9.11-eclipse-temurin-21 AS build
+# Stage 1 — Build
+FROM maven:3.9.6-eclipse-temurin-21 AS builder
 
 WORKDIR /app
 
 COPY pom.xml .
 
+RUN mvn dependency:go-offline -q
+
 COPY src ./src
 
-RUN mvn clean package -DskipTests
+RUN mvn package -DskipTests -q
 
-# ---------- Stage 2 : Runtime ----------
-FROM eclipse-temurin:21-jre
+
+# Stage 2 — Run
+FROM eclipse-temurin:21-jre-alpine
+
+RUN apk add --no-cache curl
 
 WORKDIR /app
 
-COPY --from=build /app/target/*.jar app.jar
+COPY --from=builder /app/target/*.jar app.jar
 
-EXPOSE 8761
-
-ENTRYPOINT ["java","-XX:+UseContainerSupport","-jar","app.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]

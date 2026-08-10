@@ -1,0 +1,318 @@
+services:
+
+  # ============================================================
+  # MYSQL
+  # ============================================================
+
+  - type: pserv
+    name: career-mysql
+    runtime: image
+    image:
+      url: docker.io/library/mysql:8.4
+
+    plan: starter
+    region: singapore
+
+    envVars:
+      - key: MYSQL_DATABASE
+        value: career_resume_db
+
+      - key: MYSQL_USER
+        value: career_app
+
+      - key: MYSQL_PASSWORD
+        generateValue: true
+
+      - key: MYSQL_ROOT_PASSWORD
+        generateValue: true
+
+    disk:
+      name: career-mysql-data
+      mountPath: /var/lib/mysql
+      sizeGB: 10
+
+
+  # ============================================================
+  # KEYCLOAK
+  # ============================================================
+
+  - type: web
+    name: career-keycloak
+    runtime: image
+    image:
+      url: quay.io/keycloak/keycloak:26.2
+
+    plan: starter
+    region: singapore
+
+    dockerCommand: start
+
+    envVars:
+
+      # Keycloak production configuration
+      - key: KC_HTTP_ENABLED
+        value: "true"
+
+      - key: KC_PROXY_HEADERS
+        value: xforwarded
+
+      - key: KC_HOSTNAME
+        sync: false
+
+      - key: KC_HOSTNAME_STRICT
+        value: "true"
+
+      - key: KC_HEALTH_ENABLED
+        value: "true"
+
+      # Use persistent local Keycloak storage initially.
+      # We can move this to PostgreSQL later.
+      - key: KC_DB
+        value: dev-file
+
+      # Initial Keycloak admin account
+      - key: KC_BOOTSTRAP_ADMIN_USERNAME
+        value: admin
+
+      - key: KC_BOOTSTRAP_ADMIN_PASSWORD
+        generateValue: true
+
+    disk:
+      name: career-keycloak-data
+      mountPath: /opt/keycloak/data
+      sizeGB: 10
+
+    healthCheckPath: /health/ready
+
+
+  # ============================================================
+  # EUREKA / SERVICE DISCOVERY
+  # ============================================================
+
+  - type: pserv
+    name: career-discovery
+    runtime: docker
+
+    plan: starter
+    region: singapore
+
+    dockerfilePath: ./service-discovery/Dockerfile
+    dockerContext: ./service-discovery
+
+    numInstances: 1
+
+
+  # ============================================================
+  # RESUME SERVICE
+  # ============================================================
+
+  - type: pserv
+    name: career-resume-service
+    runtime: docker
+
+    plan: starter
+    region: singapore
+
+    dockerfilePath: ./resume-service/Dockerfile
+    dockerContext: ./resume-service
+
+    numInstances: 1
+
+    envVars:
+
+      # --------------------------------------------------------
+      # MySQL
+      # --------------------------------------------------------
+
+      - key: DB_HOSTPORT
+        fromService:
+          type: pserv
+          name: career-mysql
+          property: hostport
+
+      - key: DB_DATABASE
+        value: career_resume_db
+
+      - key: DB_USERNAME
+        fromService:
+          type: pserv
+          name: career-mysql
+          envVarKey: MYSQL_USER
+
+      - key: DB_PASSWORD
+        fromService:
+          type: pserv
+          name: career-mysql
+          envVarKey: MYSQL_PASSWORD
+
+
+      # --------------------------------------------------------
+      # Eureka
+      # --------------------------------------------------------
+
+      - key: EUREKA_HOSTPORT
+        fromService:
+          type: pserv
+          name: career-discovery
+          property: hostport
+
+
+      # --------------------------------------------------------
+      # Keycloak
+      # --------------------------------------------------------
+
+      - key: KEYCLOAK_ISSUER_URI
+        sync: false
+
+
+      # --------------------------------------------------------
+      # Resume file storage
+      # --------------------------------------------------------
+
+      - key: STORAGE_LOCATION
+        value: /app/uploads
+
+    disk:
+      name: career-resume-storage
+      mountPath: /app/uploads
+      sizeGB: 10
+
+
+  # ============================================================
+  # AI SERVICE
+  # ============================================================
+
+  - type: pserv
+    name: career-ai-service
+    runtime: docker
+
+    plan: starter
+    region: singapore
+
+    dockerfilePath: ./ai-service/Dockerfile
+    dockerContext: ./ai-service
+
+    numInstances: 1
+
+    envVars:
+
+      # --------------------------------------------------------
+      # Gemini
+      # --------------------------------------------------------
+
+      - key: GEMINI_API_KEY
+        sync: false
+
+
+      # --------------------------------------------------------
+      # Eureka
+      # --------------------------------------------------------
+
+      - key: EUREKA_HOSTPORT
+        fromService:
+          type: pserv
+          name: career-discovery
+          property: hostport
+
+
+      # --------------------------------------------------------
+      # Resume Service
+      # --------------------------------------------------------
+
+      - key: RESUME_SERVICE_HOSTPORT
+        fromService:
+          type: pserv
+          name: career-resume-service
+          property: hostport
+
+
+      # --------------------------------------------------------
+      # Keycloak
+      # --------------------------------------------------------
+
+      - key: KEYCLOAK_ISSUER_URI
+        sync: false
+
+
+  # ============================================================
+  # API GATEWAY
+  # ============================================================
+
+  - type: web
+    name: career-api-gateway
+    runtime: docker
+
+    plan: starter
+    region: singapore
+
+    dockerfilePath: ./api-gateway/Dockerfile
+    dockerContext: ./api-gateway
+
+    numInstances: 1
+
+    envVars:
+
+      # --------------------------------------------------------
+      # Eureka
+      # --------------------------------------------------------
+
+      - key: EUREKA_HOSTPORT
+        fromService:
+          type: pserv
+          name: career-discovery
+          property: hostport
+
+
+      # --------------------------------------------------------
+      # Keycloak
+      # --------------------------------------------------------
+
+      - key: KEYCLOAK_ISSUER_URI
+        sync: false
+
+    healthCheckPath: /actuator/health
+
+
+  # ============================================================
+  # REACT FRONTEND
+  # ============================================================
+
+  - type: web
+    name: career-frontend
+    runtime: docker
+
+    plan: starter
+    region: singapore
+
+    dockerfilePath: ./ai-career-frontend/Dockerfile
+    dockerContext: ./ai-career-frontend
+
+    numInstances: 1
+
+    envVars:
+
+      # --------------------------------------------------------
+      # Authentication
+      # --------------------------------------------------------
+
+      - key: VITE_AUTH_DISABLED
+        value: "false"
+
+      - key: VITE_KEYCLOAK_URL
+        sync: false
+
+      - key: VITE_KEYCLOAK_REALM
+        value: career-assistant
+
+      - key: VITE_KEYCLOAK_CLIENT_ID
+        value: career-assistant-frontend
+
+
+      # --------------------------------------------------------
+      # API Gateway
+      # --------------------------------------------------------
+
+      - key: VITE_API_BASE_URL
+        sync: false
+
+    healthCheckPath: /health

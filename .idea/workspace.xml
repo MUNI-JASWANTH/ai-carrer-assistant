@@ -5,10 +5,19 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3eec9293-6a4f-4de4-b2fe-a771b94a8b10" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/ai-service/.dockerignore" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/.dockerignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api-gateway/.dockerignore" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/.dockerignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resume-service/.dockerignore" beforeDir="false" afterPath="$PROJECT_DIR$/resume-service/.dockerignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/service-discovery/.dockerignore" beforeDir="false" afterPath="$PROJECT_DIR$/service-discovery/.dockerignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ai-career-frontend/src/pages/ResumeAnalyzer.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/Dockerfile" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/src/main/java/com/career_assistant/ai_service/security/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/src/main/java/com/career_assistant/ai_service/security/SecurityConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/src/main/resources/application.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api-gateway/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/Dockerfile" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api-gateway/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/api-gateway/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resume-service/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/resume-service/Dockerfile" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resume-service/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/resume-service/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resume-service/src/main/java/com/career_assistant/resumeservice/security/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/resume-service/src/main/java/com/career_assistant/resumeservice/security/SecurityConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/service-discovery/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/service-discovery/Dockerfile" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -16,7 +25,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="285" />
+    <option name="cachedIndexableFilesCount" value="327" />
   </component>
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
@@ -77,6 +86,11 @@
       <workItem from="1786014500602" duration="1158000" />
       <workItem from="1786016934944" duration="4912000" />
       <workItem from="1786076800057" duration="16608000" />
+      <workItem from="1786104800124" duration="1212000" />
+      <workItem from="1786106111458" duration="1510000" />
+      <workItem from="1786251017322" duration="11047000" />
+      <workItem from="1786337750841" duration="2281000" />
+      <workItem from="1786340390222" duration="3361000" />
     </task>
     <servers />
   </component>
@@ -85,5 +99,17 @@
   </component>
   <component name="UnknownFeatures">
     <option featureType="com.intellij.fileTypeFactory" implementationName=".gitattributes" />
+    <option featureType="com.intellij.fileTypeFactory" implementationName=".env" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="javascript">
+          <url>file://$PROJECT_DIR$/ai-career-frontend/src/pages/Dashboard.jsx</url>
+          <line>91</line>
+          <option name="timeStamp" value="1" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
   </component>
 </project>

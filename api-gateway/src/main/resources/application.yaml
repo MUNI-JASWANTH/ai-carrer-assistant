@@ -4,6 +4,8 @@ server:
 spring:
   application:
     name: API-GATEWAY
+  profiles:
+    active: dev
 
   cloud:
     gateway:
@@ -20,6 +22,7 @@ spring:
               uri: lb://AI-SERVICE
               predicates:
                 - Path=/api/v1/ai/**
+
 
   security:
     oauth2:
@@ -44,6 +47,6 @@ springdoc:
 
 logging:
   level:
-    org.springframework.security: INFO
+    org.springframework.security: TRACE
 
 debug: false

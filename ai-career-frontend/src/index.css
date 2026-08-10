@@ -1,0 +1,101 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: #253347 transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: #253347;
+    border-radius: 6px;
+  }
+
+  html {
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  body {
+    background-color: #0A0F1E;
+    color: #F8FAFC;
+  }
+
+  /* AI message prose styling */
+  .prose-ai h1, .prose-ai h2, .prose-ai h3 {
+    @apply text-white font-semibold mb-2 mt-4;
+  }
+  .prose-ai p {
+    @apply text-slate-300 mb-3 leading-relaxed;
+  }
+  .prose-ai ul, .prose-ai ol {
+    @apply text-slate-300 pl-5 mb-3 space-y-1;
+  }
+  .prose-ai ul { @apply list-disc; }
+  .prose-ai ol { @apply list-decimal; }
+  .prose-ai code {
+    @apply bg-navy-700 text-brand-400 px-1.5 py-0.5 rounded text-sm font-mono;
+  }
+  .prose-ai pre {
+    @apply bg-navy-800 border border-navy-600 rounded-lg p-4 overflow-x-auto mb-3;
+  }
+  .prose-ai pre code {
+    @apply bg-transparent p-0 text-slate-200;
+  }
+  .prose-ai strong {
+    @apply text-white font-semibold;
+  }
+  .prose-ai a {
+    @apply text-brand-400 underline;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-brand-500 hover:bg-brand-600 text-white font-medium px-5 py-2.5 rounded-lg
+           transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed
+           focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-offset-2
+           focus:ring-offset-navy-900;
+  }
+
+  .btn-ghost {
+    @apply text-slate-400 hover:text-white hover:bg-navy-700 font-medium px-4 py-2 rounded-lg
+           transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-navy-600;
+  }
+
+  .card {
+    @apply bg-navy-800 border border-navy-600 rounded-xl p-5;
+  }
+
+  .input {
+    @apply bg-navy-700 border border-navy-600 rounded-lg px-4 py-2.5 text-white
+           placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500
+           focus:border-transparent transition-all duration-200 w-full;
+  }
+
+  .badge {
+    @apply text-xs font-medium px-2.5 py-0.5 rounded-full;
+  }
+
+  .badge-blue {
+    @apply badge bg-brand-500/20 text-brand-400 border border-brand-500/30;
+  }
+
+  .badge-green {
+    @apply badge bg-ai-500/20 text-ai-400 border border-ai-500/30;
+  }
+
+  .badge-amber {
+    @apply badge bg-amber-500/20 text-amber-400 border border-amber-500/30;
+  }
+}
